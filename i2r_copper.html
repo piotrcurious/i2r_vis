@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voltage System Comparison</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 18px;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        .value-display {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .system-card {
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            padding: 20px;
+            background: #fafafa;
+        }
+        
+        .system-card.usa {
+            border-color: #dc3545;
+        }
+        
+        .system-card.europe {
+            border-color: #28a745;
+        }
+        
+        .system-card h2 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .flag {
+            font-size: 32px;
+        }
+        
+        .stat {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-value.large {
+            font-size: 32px;
+        }
+        
+        .loss-visualization {
+            margin-top: 20px;
+        }
+        
+        .loss-bar-container {
+            background: #e9ecef;
+            height: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            margin: 10px 0;
+        }
+        
+        .loss-bar {
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .loss-bar.usa {
+            background: linear-gradient(90deg, #dc3545, #c82333);
+        }
+        
+        .loss-bar.europe {
+            background: linear-gradient(90deg, #28a745, #218838);
+        }
+        
+        .savings-box {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .savings-box h3 {
+            margin-top: 0;
+            font-size: 24px;
+        }
+        
+        .savings-amount {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .wire-visual {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .wire {
+            height: 30px;
+            border-radius: 15px;
+            margin: 10px 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .wire.hot {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a6f);
+        }
+        
+        .wire.cool {
+            background: linear-gradient(90deg, #4ecdc4, #44a9b3);
+        }
+        
+        .copper-section {
+            background: linear-gradient(135deg, #d4a574, #c9944a);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+        
+        .copper-section h3 {
+            margin-top: 0;
+            font-size: 28px;
+            text-align: center;
+        }
+        
+        .copper-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .copper-card {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .copper-visual {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .wire-thickness {
+            display: inline-block;
+            background: #c9944a;
+            border-radius: 10px;
+            margin: 10px;
+            height: 40px;
+            line-height: 40px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+        
+        .total-savings {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+        
+        .total-savings h3 {
+            margin-top: 0;
+            font-size: 32px;
+        }
+        
+        .savings-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .savings-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Voltage System Showdown</h1>
+        <p class="subtitle">Why does Europe use 230V while America uses 110V?</p>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>
+                    Average House Load (Watts): 
+                    <span class="value-display" id="powerDisplay">3000W</span>
+                </label>
+                <input type="range" id="powerSlider" min="1000" max="8000" value="3000" step="100">
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    Typical: 1500W = few appliances | 3000W = normal use | 6000W = heavy use (AC, dryer, etc.)
+                </small>
+            </div>
+            
+            <div class="control-group">
+                <label>
+                    Total Wire Length in House (feet): 
+                    <span class="value-display" id="wireLengthDisplay">300 ft</span>
+                </label>
+                <input type="range" id="wireLengthSlider" min="100" max="800" value="300" step="50">
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    Small house: ~200ft | Average: 300-400ft | Large: 600ft+
+                </small>
+            </div>
+        </div>
+        
+        <div class="comparison-grid">
+            <div class="system-card usa">
+                <h2><span class="flag">🇺🇸</span> 110V System</h2>
+                
+                <div class="stat">
+                    <div class="stat-label">Current Required</div>
+                    <div class="stat-value" id="usaCurrent">27.3 A</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Wire Gauge Needed</div>
+                    <div class="stat-value" id="usaGauge">10 AWG</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Power Loss (Heat)</div>
+                    <div class="stat-value" id="usaLoss">221 W</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Yearly Electricity Waste Cost</div>
+                    <div class="stat-value" id="usaCost">$231</div>
+                </div>
+                
+                <div class="wire-visual">
+                    <div class="stat-label">Wire Temperature</div>
+                    <div class="wire hot" id="usaWire">🔥 HOT</div>
+                </div>
+            </div>
+            
+            <div class="system-card europe">
+                <h2><span class="flag">🇪🇺</span> 230V System</h2>
+                
+                <div class="stat">
+                    <div class="stat-label">Current Required</div>
+                    <div class="stat-value" id="europeCurrent">13.0 A</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Wire Gauge Needed</div>
+                    <div class="stat-value" id="europeGauge">14 AWG</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Power Loss (Heat)</div>
+                    <div class="stat-value" id="europeLoss">50 W</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Yearly Electricity Waste Cost</div>
+                    <div class="stat-value" id="europeCost">$53</div>
+                </div>
+                
+                <div class="wire-visual">
+                    <div class="stat-label">Wire Temperature</div>
+                    <div class="wire cool" id="europeWire">❄️ Cool</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="copper-section">
+            <h3>🔶 Copper Weight & Cost Comparison</h3>
+            <p style="text-align: center; font-size: 16px; margin-bottom: 20px;">
+                Higher voltage = less current = thinner wires = less copper needed!
+            </p>
+            
+            <div class="copper-grid">
+                <div class="copper-card">
+                    <h4 style="margin-top: 0; color: #dc3545;">🇺🇸 110V System</h4>
+                    <div class="stat">
+                        <div class="stat-label">Copper Weight</div>
+                        <div class="stat-value large" id="usaCopper">63 lbs</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Copper Cost</div>
+                        <div class="stat-value large" id="usaCopperCost">$283</div>
+                    </div>
+                    <div class="copper-visual">
+                        <div>Wire Thickness:</div>
+                        <div class="wire-thickness" id="usaWireThickness" style="width: 120px;">THICK</div>
+                    </div>
+                </div>
+                
+                <div class="copper-card">
+                    <h4 style="margin-top: 0; color: #28a745;">🇪🇺 230V System</h4>
+                    <div class="stat">
+                        <div class="stat-label">Copper Weight</div>
+                        <div class="stat-value large" id="europeCopper">40 lbs</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Copper Cost</div>
+                        <div class="stat-value large" id="europeCopperCost">$178</div>
+                    </div>
+                    <div class="copper-visual">
+                        <div>Wire Thickness:</div>
+                        <div class="wire-thickness" id="europeWireThickness" style="width: 80px;">Thinner</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-box" style="background: rgba(255,255,255,0.95); margin-top: 20px;">
+                <strong>💡 Why This Matters:</strong> With 230V, you need about <span id="copperSavingsPercent">37%</span> less copper to wire your house safely. That's like needing <span id="copperSavingsLbs">23</span> fewer pounds of copper - enough to make <span id="pennies">5,000</span> pennies!
+            </div>
+        </div>
+        
+        <div class="total-savings">
+            <h3>💰 Total Cost Comparison (20 Year Lifespan)</h3>
+            
+            <div class="savings-breakdown">
+                <div class="savings-item">
+                    <h4 style="margin-top: 0; color: #dc3545;">🇺🇸 110V Total Cost</h4>
+                    <div style="font-size: 14px; color: #666; margin: 10px 0;">
+                        Copper: $<span id="totalUsaCopper">283</span><br>
+                        Wasted Electricity (20yr): $<span id="totalUsaElectric">4,620</span>
+                    </div>
+                    <div style="font-size: 36px; font-weight: bold; color: #dc3545; margin-top: 10px;">
+                        $<span id="totalUsaCost">4,903</span>
+                    </div>
+                </div>
+                
+                <div class="savings-item">
+                    <h4 style="margin-top: 0; color: #28a745;">🇪🇺 230V Total Cost</h4>
+                    <div style="font-size: 14px; color: #666; margin: 10px 0;">
+                        Copper: $<span id="totalEuropeCopper">178</span><br>
+                        Wasted Electricity (20yr): $<span id="totalEuropeElectric">1,060</span>
+                    </div>
+                    <div style="font-size: 36px; font-weight: bold; color: #28a745; margin-top: 10px;">
+                        $<span id="totalEuropeCost">1,238</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 20px; background: white; border-radius: 10px;">
+                <div style="font-size: 20px; font-weight: bold; margin-bottom: 10px;">
+                    You save with 230V:
+                </div>
+                <div style="font-size: 56px; font-weight: bold; color: #28a745;">
+                    $<span id="totalSavings">3,665</span>
+                </div>
+                <div style="font-size: 18px; color: #666; margin-top: 10px;">
+                    That's <span id="totalSavingsPercent">75%</span> less over 20 years!
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h3>🧮 The i²R Magic</h3>
+            <p><strong>Power Loss = Current² × Resistance</strong></p>
+            <p>When you double the voltage, you halve the current. But power loss depends on current <em>squared</em>, so you get 1/4 the waste heat!</p>
+            <p><strong>Bonus:</strong> Lower current means you can use thinner wires safely, saving copper weight and money.</p>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+            <h3>🏗️ Real-World Analogy: Bridge Construction</h3>
+            <p>Imagine building a bridge to carry 100 cars per day:</p>
+            <ul style="line-height: 1.8;">
+                <li><strong>110V way:</strong> Send cars one at a time (high traffic, thick road needed, lots of wear)</li>
+                <li><strong>230V way:</strong> Send cars two at a time (less traffic, thinner road works, less wear)</li>
+            </ul>
+            <p>The road (wire) can be lighter because there are fewer trips (lower current), and the total damage (heat loss) follows the i² rule - fewer trips means way less total wear!</p>
+        </div>
+    </div>
+
+    <script>
+        const powerSlider = document.getElementById('powerSlider');
+        const wireLengthSlider = document.getElementById('wireLengthSlider');
+        const powerDisplay = document.getElementById('powerDisplay');
+        const wireLengthDisplay = document.getElementById('wireLengthDisplay');
+        
+        // Wire gauge data: AWG -> resistance per 1000ft in ohms, weight per 1000ft in lbs
+        const wireData = {
+            6: {resistance: 0.403, weight: 157},
+            8: {resistance: 0.641, weight: 98.7},
+            10: {resistance: 1.018, weight: 62.1},
+            12: {resistance: 1.619, weight: 39.0},
+            14: {resistance: 2.575, weight: 24.5},
+            16: {resistance: 4.094, weight: 15.4}
+        };
+        
+        // Select appropriate wire gauge based on amperage (NEC guidelines with safety margin)
+        function selectWireGauge(amps) {
+            if (amps <= 10) return 14;
+            if (amps <= 15) return 12;
+            if (amps <= 20) return 10;
+            if (amps <= 30) return 8;
+            return 6;
+        }
+        
+        function updateCalculations() {
+            const power = parseFloat(powerSlider.value);
+            const wireLength = parseFloat(wireLengthSlider.value);
+            const copperPricePerLb = 4.50; // approximate price per lb
+            
+            powerDisplay.textContent = power + 'W';
+            wireLengthDisplay.textContent = wireLength + ' ft';
+            
+            // USA 110V calculations
+            const usaCurrent = power / 110;
+            const usaGauge = selectWireGauge(usaCurrent);
+            const usaResistance = (wireData[usaGauge].resistance / 1000) * wireLength;
+            const usaLoss = Math.pow(usaCurrent, 2) * usaResistance;
+            const usaYearlyCost = (usaLoss / 1000) * 24 * 365 * 0.12; // 24/7, $0.12/kWh
+            const usaCopperWeight = (wireData[usaGauge].weight / 1000) * wireLength;
+            const usaCopperCost = usaCopperWeight * copperPricePerLb;
+            
+            // Europe 230V calculations
+            const europeCurrent = power / 230;
+            const europeGauge = selectWireGauge(europeCurrent);
+            const europeResistance = (wireData[europeGauge].resistance / 1000) * wireLength;
+            const europeLoss = Math.pow(europeCurrent, 2) * europeResistance;
+            const europeYearlyCost = (europeLoss / 1000) * 24 * 365 * 0.12;
+            const europeCopperWeight = (wireData[europeGauge].weight / 1000) * wireLength;
+            const europeCopperCost = europeCopperWeight * copperPricePerLb;
+            
+            // Update displays
+            document.getElementById('usaCurrent').textContent = usaCurrent.toFixed(1) + ' A';
+            document.getElementById('usaGauge').textContent = usaGauge + ' AWG';
+            document.getElementById('usaLoss').textContent = usaLoss.toFixed(0) + ' W';
+            document.getElementById('usaCost').textContent = '$' + usaYearlyCost.toFixed(0);
+            document.getElementById('usaCopper').textContent = usaCopperWeight.toFixed(0) + ' lbs';
+            document.getElementById('usaCopperCost').textContent = '$' + usaCopperCost.toFixed(0);
+            
+            document.getElementById('europeCurrent').textContent = europeCurrent.toFixed(1) + ' A';
+            document.getElementById('europeGauge').textContent = europeGauge + ' AWG';
+            document.getElementById('europeLoss').textContent = europeLoss.toFixed(0) + ' W';
+            document.getElementById('europeCost').textContent = '$' + europeYearlyCost.toFixed(0);
+            document.getElementById('europeCopper').textContent = europeCopperWeight.toFixed(0) + ' lbs';
+            document.getElementById('europeCopperCost').textContent = '$' + europeCopperCost.toFixed(0);
+            
+            // Copper savings
+            const copperSavingsLbs = usaCopperWeight - europeCopperWeight;
+            const copperSavingsPercent = ((copperSavingsLbs / usaCopperWeight) * 100).toFixed(0);
+            const pennies = (copperSavingsLbs * 453.592 / 2.5).toFixed(0); // grams to pennies (2.5g each)
+            
+            document.getElementById('copperSavingsPercent').textContent = copperSavingsPercent + '%';
+            document.getElementById('copperSavingsLbs').textContent = copperSavingsLbs.toFixed(0);
+            document.getElementById('pennies').textContent = pennies;
+            
+            // Wire thickness visualization (relative to gauge)
+            const usaThickness = 160 - (usaGauge * 8);
+            const europeThickness = 160 - (europeGauge * 8);
+            document.getElementById('usaWireThickness').style.width = usaThickness + 'px';
+            document.getElementById('europeWireThickness').style.width = europeThickness + 'px';
+            
+            // 20 year totals
+            const totalUsaElectric = usaYearlyCost * 20;
+            const totalEuropeElectric = europeYearlyCost * 20;
+            const totalUsaCost = usaCopperCost + totalUsaElectric;
+            const totalEuropeCost = europeCopperCost + totalEuropeElectric;
+            const totalSavings = totalUsaCost - totalEuropeCost;
+            const totalSavingsPercent = ((totalSavings / totalUsaCost) * 100).toFixed(0);
+            
+            document.getElementById('totalUsaCopper').textContent = usaCopperCost.toFixed(0);
+            document.getElementById('totalUsaElectric').textContent = totalUsaElectric.toFixed(0);
+            document.getElementById('totalUsaCost').textContent = totalUsaCost.toFixed(0);
+            
+            document.getElementById('totalEuropeCopper').textContent = europeCopperCost.toFixed(0);
+            document.getElementById('totalEuropeElectric').textContent = totalEuropeElectric.toFixed(0);
+            document.getElementById('totalEuropeCost').textContent = totalEuropeCost.toFixed(0);
+            
+            document.getElementById('totalSavings').textContent = totalSavings.toFixed(0);
+            document.getElementById('totalSavingsPercent').textContent = totalSavingsPercent + '%';
+            
+            // Update wire temperature visualization
+            document.getElementById('usaWire').style.filter = `brightness(${1 + usaLoss/200})`;
+            document.getElementById('europeWire').style.filter = `brightness(${1 + europeLoss/200})`;
+        }
+        
+        powerSlider.addEventListener('input', updateCalculations);
+        wireLengthSlider.addEventListener('input', updateCalculations);
+        
+        updateCalculations();
+    </script>
+</body>
+</html>
