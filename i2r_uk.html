@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voltage System Comparison</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 13.3px;
+            background: #667eea;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            padding: 15px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            font-size: 26.6px;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 15.2px;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .control-group {
+            margin-bottom: 10px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: #555;
+            font-size: 12.35px;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        .value-display {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-weight: bold;
+            margin-left: 6px;
+            font-size: 11.4px;
+        }
+        
+        small {
+            color: #666;
+            display: block;
+            margin-top: 3px;
+            font-size: 10.45px;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .system-card {
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            background: #fafafa;
+        }
+        
+        .system-card.usa {
+            border-color: #dc3545;
+        }
+        
+        .system-card.europe {
+            border-color: #28a745;
+        }
+        
+        .system-card.uk {
+            border-color: #007bff;
+        }
+        
+        .system-card h2 {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 17.1px;
+            margin-bottom: 10px;
+        }
+        
+        .flag {
+            font-size: 22.8px;
+        }
+        
+        .stat {
+            margin: 8px 0;
+            padding: 6px;
+            background: white;
+            border-radius: 5px;
+        }
+        
+        .stat-label {
+            font-size: 10.45px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+        
+        .stat-value {
+            font-size: 18.05px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-value.large {
+            font-size: 22.8px;
+        }
+        
+        .loss-bar-container {
+            background: #e9ecef;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            margin: 6px 0;
+        }
+        
+        .loss-bar {
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 11.4px;
+        }
+        
+        .loss-bar.usa {
+            background: linear-gradient(90deg, #dc3545, #c82333);
+        }
+        
+        .loss-bar.europe {
+            background: linear-gradient(90deg, #28a745, #218838);
+        }
+        
+        .loss-bar.uk {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+        }
+        
+        .wire-visual {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+        
+        .wire {
+            height: 24px;
+            border-radius: 12px;
+            margin: 6px 0;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: white;
+            font-weight: bold;
+            font-size: 10.45px;
+        }
+        
+        .wire.hot {
+            background: linear-gradient(90deg, #ff6b6b, #ee5a6f);
+        }
+        
+        .wire.cool {
+            background: linear-gradient(90deg, #4ecdc4, #44a9b3);
+        }
+        
+        .wire.coolest {
+            background: linear-gradient(90deg, #5c7cfa, #4c6ef5);
+        }
+        
+        .copper-section {
+            background: linear-gradient(135deg, #d4a574, #c9944a);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .copper-section h3 {
+            font-size: 19px;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        
+        .copper-section p {
+            text-align: center;
+            font-size: 12.35px;
+            margin-bottom: 10px;
+        }
+        
+        .copper-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .copper-card {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        
+        .copper-card h4 {
+            margin-bottom: 8px;
+            font-size: 14.25px;
+        }
+        
+        .copper-visual {
+            margin: 10px 0;
+            text-align: center;
+            font-size: 10.45px;
+        }
+        
+        .wire-thickness {
+            display: inline-block;
+            background: #c9944a;
+            border-radius: 6px;
+            margin: 6px;
+            height: 30px;
+            line-height: 30px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 10.45px;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 3px solid #667eea;
+            font-size: 11.4px;
+            line-height: 1.4;
+        }
+        
+        .info-box strong {
+            font-size: 12.35px;
+        }
+        
+        .total-savings {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .total-savings h3 {
+            font-size: 22.8px;
+            margin-bottom: 10px;
+        }
+        
+        .savings-breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .savings-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        
+        .savings-item h4 {
+            font-size: 13.3px;
+            margin-bottom: 6px;
+        }
+        
+        .uk-ring-section {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .uk-ring-section h3 {
+            font-size: 19px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .ring-diagram {
+            background: white;
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .circuit-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .circuit-diagram {
+            background: rgba(255,255,255,0.95);
+            padding: 12px;
+            border-radius: 6px;
+            color: #333;
+        }
+        
+        .circuit-diagram h4 {
+            font-size: 14.25px;
+            margin-bottom: 8px;
+        }
+        
+        .diagram-visual {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 10px 0;
+            text-align: center;
+            font-family: monospace;
+            font-size: 10.45px;
+            line-height: 1.6;
+        }
+        
+        h3 {
+            font-size: 17.1px;
+        }
+        
+        h4 {
+            font-size: 14.25px;
+        }
+        
+        p, ul, li {
+            font-size: 12.35px;
+            line-height: 1.5;
+        }
+        
+        ul {
+            padding-left: 20px;
+        }
+        
+        li {
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ Global Voltage System Showdown</h1>
+        <p class="subtitle">USA 110V vs Europe 230V vs UK 230V Ring Circuit</p>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>
+                    Average House Load (Watts): 
+                    <span class="value-display" id="powerDisplay">3000W</span>
+                </label>
+                <input type="range" id="powerSlider" min="1000" max="8000" value="3000" step="100">
+                <small>Typical: 1500W = few appliances | 3000W = normal use | 6000W = heavy use (AC, dryer, etc.)</small>
+            </div>
+            
+            <div class="control-group">
+                <label>
+                    Total Wire Length in House (feet): 
+                    <span class="value-display" id="wireLengthDisplay">300 ft</span>
+                </label>
+                <input type="range" id="wireLengthSlider" min="100" max="800" value="300" step="50">
+                <small>Small house: ~200ft | Average: 300-400ft | Large: 600ft+</small>
+            </div>
+        </div>
+        
+        <div class="comparison-grid">
+            <div class="system-card usa">
+                <h2><span class="flag">🇺🇸</span> 110V Radial</h2>
+                
+                <div class="stat">
+                    <div class="stat-label">Current Required</div>
+                    <div class="stat-value" id="usaCurrent">27.3 A</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Wire Gauge Needed</div>
+                    <div class="stat-value" id="usaGauge">10 AWG</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Power Loss (Heat)</div>
+                    <div class="stat-value" id="usaLoss">221 W</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Yearly Waste Cost</div>
+                    <div class="stat-value" id="usaCost">$231</div>
+                </div>
+                
+                <div class="wire-visual">
+                    <div class="stat-label">Wire Temperature</div>
+                    <div class="wire hot" id="usaWire">🔥 HOT</div>
+                </div>
+            </div>
+            
+            <div class="system-card europe">
+                <h2><span class="flag">🇪🇺</span> 230V Radial</h2>
+                
+                <div class="stat">
+                    <div class="stat-label">Current Required</div>
+                    <div class="stat-value" id="europeCurrent">13.0 A</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Wire Gauge Needed</div>
+                    <div class="stat-value" id="europeGauge">14 AWG</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Power Loss (Heat)</div>
+                    <div class="stat-value" id="europeLoss">50 W</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Yearly Waste Cost</div>
+                    <div class="stat-value" id="europeCost">$53</div>
+                </div>
+                
+                <div class="wire-visual">
+                    <div class="stat-label">Wire Temperature</div>
+                    <div class="wire cool" id="europeWire">❄️ Cool</div>
+                </div>
+            </div>
+            
+            <div class="system-card uk">
+                <h2><span class="flag">🇬🇧</span> 230V Ring</h2>
+                
+                <div class="stat">
+                    <div class="stat-label">Current Per Path</div>
+                    <div class="stat-value" id="ukCurrent">6.5 A</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Wire Gauge Needed</div>
+                    <div class="stat-value" id="ukGauge">14 AWG</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Power Loss (Heat)</div>
+                    <div class="stat-value" id="ukLoss">42 W</div>
+                </div>
+                
+                <div class="stat">
+                    <div class="stat-label">Yearly Waste Cost</div>
+                    <div class="stat-value" id="ukCost">$44</div>
+                </div>
+                
+                <div class="wire-visual">
+                    <div class="stat-label">Wire Temperature</div>
+                    <div class="wire coolest" id="ukWire">🧊 Coolest</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="uk-ring-section">
+            <h3>🔄 The British Ring Circuit: Engineering Genius</h3>
+            <p>The UK uses a unique "ring" system where power loops back to the panel, creating TWO paths for current!</p>
+            
+            <div class="circuit-comparison">
+                <div class="circuit-diagram">
+                    <h4>🇺🇸🇪🇺 Radial Circuit (Dead-End)</h4>
+                    <div class="diagram-visual">
+Panel ═══════════════════► Outlet 1 ──► Outlet 2 ──► Outlet 3 (END)
+      (ALL current flows through ONE path)
+                    </div>
+                    <p><strong>Problem:</strong> All current travels the full distance. First outlet carries full load.</p>
+                </div>
+                
+                <div class="circuit-diagram">
+                    <h4>🇬🇧 Ring Circuit (Loop Back)</h4>
+                    <div class="diagram-visual">
+        ╔═══════════════════╗
+Panel ═╣                   ║
+        ║ Outlet 1  Outlet 2  Outlet 3
+        ║    │         │         │
+Panel ═╚═══════════════════╝
+      (Current SPLITS between two paths)
+                    </div>
+                    <p><strong>Benefit:</strong> Current divides! Each wire carries only HALF the current.</p>
+                </div>
+            </div>
+            
+            <div class="info-box" style="background: rgba(255,255,255,0.95);">
+                <strong>🧮 The Ring's i²R Advantage:</strong> Since power loss = i²R, splitting current in half means each path loses (½)² = 1/4 the power. With TWO paths losing 1/4 each = 1/2 total loss of a radial circuit! Plus you can use thinner wire since each path carries less current.
+            </div>
+            
+            <div class="info-box" style="background: rgba(255,255,255,0.95);">
+                <strong>🏗️ Farm Irrigation Analogy:</strong>
+                <ul>
+                    <li><strong>Radial (US/EU):</strong> One pipe feeds all sprinklers in sequence. Far sprinklers get low pressure.</li>
+                    <li><strong>Ring (UK):</strong> Water comes from BOTH directions. Each sprinkler gets fed from two sides, so you can use smaller pipes and still get great pressure everywhere!</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copper-section">
+            <h3>🔶 Copper Weight & Cost Comparison</h3>
+            <p>Higher voltage + ring circuit = less current = thinner wires = less copper needed!</p>
+            
+            <div class="copper-grid">
+                <div class="copper-card">
+                    <h4 style="color: #dc3545;">🇺🇸 110V Radial</h4>
+                    <div class="stat">
+                        <div class="stat-label">Copper Weight</div>
+                        <div class="stat-value large" id="usaCopper">63 lbs</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Copper Cost</div>
+                        <div class="stat-value large" id="usaCopperCost">$283</div>
+                    </div>
+                    <div class="copper-visual">
+                        <div>Wire Thickness:</div>
+                        <div class="wire-thickness" id="usaWireThickness" style="width: 100px;">THICK</div>
+                    </div>
+                </div>
+                
+                <div class="copper-card">
+                    <h4 style="color: #28a745;">🇪🇺 230V Radial</h4>
+                    <div class="stat">
+                        <div class="stat-label">Copper Weight</div>
+                        <div class="stat-value large" id="europeCopper">40 lbs</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Copper Cost</div>
+                        <div class="stat-value large" id="europeCopperCost">$178</div>
+                    </div>
+                    <div class="copper-visual">
+                        <div>Wire Thickness:</div>
+                        <div class="wire-thickness" id="europeWireThickness" style="width: 70px;">Thinner</div>
+                    </div>
+                </div>
+                
+                <div class="copper-card">
+                    <h4 style="color: #007bff;">🇬🇧 230V Ring</h4>
+                    <div class="stat">
+                        <div class="stat-label">Copper Weight</div>
+                        <div class="stat-value large" id="ukCopper">49 lbs</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-label">Copper Cost</div>
+                        <div class="stat-value large" id="ukCopperCost">$220</div>
+                    </div>
+                    <div class="copper-visual">
+                        <div>Wire Thickness:</div>
+                        <div class="wire-thickness" id="ukWireThickness" style="width: 70px;">Thin+Long</div>
+                    </div>
+                    <p style="font-size: 10.45px; margin-top: 6px; color: #666;">*Uses more total wire (loop back) but thinner gauge</p>
+                </div>
+            </div>
+            
+            <div class="info-box" style="background: rgba(255,255,255,0.95);">
+                <strong>💡 Ring Circuit Trade-off:</strong> UK system uses about 60% MORE wire length (complete loop), but the wire can be thinner. Result: similar copper weight to EU radial, but with BETTER redundancy - if one path breaks, circuit still works via other path!
+            </div>
+        </div>
+        
+        <div class="total-savings">
+            <h3>💰 Total Cost Comparison (20 Year Lifespan)</h3>
+            
+            <div class="savings-breakdown">
+                <div class="savings-item">
+                    <h4 style="color: #dc3545;">🇺🇸 110V Total</h4>
+                    <div style="font-size: 11.4px; color: #666; margin: 6px 0;">
+                        Copper: $<span id="totalUsaCopper">283</span><br>
+                        Wasted Electric (20yr): $<span id="totalUsaElectric">4,620</span>
+                    </div>
+                    <div style="font-size: 28.5px; font-weight: bold; color: #dc3545; margin-top: 6px;">
+                        $<span id="totalUsaCost">4,903</span>
+                    </div>
+                </div>
+                
+                <div class="savings-item">
+                    <h4 style="color: #28a745;">🇪🇺 230V Radial</h4>
+                    <div style="font-size: 11.4px; color: #666; margin: 6px 0;">
+                        Copper: $<span id="totalEuropeCopper">178</span><br>
+                        Wasted Electric (20yr): $<span id="totalEuropeElectric">1,060</span>
+                    </div>
+                    <div style="font-size: 28.5px; font-weight: bold; color: #28a745; margin-top: 6px;">
+                        $<span id="totalEuropeCost">1,238</span>
+                    </div>
+                </div>
+                
+                <div class="savings-item">
+                    <h4 style="color: #007bff;">🇬🇧 230V Ring</h4>
+                    <div style="font-size: 11.4px; color: #666; margin: 6px 0;">
+                        Copper: $<span id="totalUkCopper">220</span><br>
+                        Wasted Electric (20yr): $<span id="totalUkElectric">880</span>
+                    </div>
+                    <div style="font-size: 28.5px; font-weight: bold; color: #007bff; margin-top: 6px;">
+                        $<span id="totalUkCost">1,100</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px; padding: 12px; background: white; border-radius: 6px;">
+                <div style="font-size: 15.2px; font-weight: bold; margin-bottom: 6px;">
+                    Savings vs USA 110V:
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <div style="font-size: 12.35px; color: #666;">🇪🇺 EU Radial saves:</div>
+                        <div style="font-size: 38px; font-weight: bold; color: #28a745;">$<span id="euSavings">3,665</span></div>
+                        <div style="font-size: 13.3px; color: #666;"><span id="euSavingsPercent">75%</span> less</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 12.35px; color: #666;">🇬🇧 UK Ring saves:</div>
+                        <div style="font-size: 38px; font-weight: bold; color: #007bff;">$<span id="ukSavings">3,803</span></div>
+                        <div style="font-size: 13.3px; color: #666;"><span id="ukSavingsPercent">78%</span> less</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h3>🧮 The i²R Magic Across Systems</h3>
+            <p><strong>Power Loss = Current² × Resistance</strong></p>
+            <p><strong>USA:</strong> High current (27A) in one wire = lots of i²R loss</p>
+            <p><strong>EU:</strong> Half the current (13A) = 1/4 the loss per circuit</p>
+            <p><strong>UK:</strong> Quarter the current per path (6.5A each) = 1/16 loss per path, but two paths = 1/8 total loss!</p>
+        </div>
+        
+        <div style="padding: 12px; background: #f8f9fa; border-radius: 6px;">
+            <h3>🚜 Complete Farm Analogy: Hauling Grain to Storage</h3>
+            <p><strong>Goal:</strong> Move 2000 bushels of grain from field to silo</p>
+            <ul>
+                <li><strong>🇺🇸 US Method (110V):</strong> Use small trailer, make 40 trips of 50 bushels each. Truck bounces hard, wears out fast, burns lots of fuel. Trailer stress = 40 × (50)² = high wear!</li>
+                <li><strong>🇪🇺 EU Method (230V):</strong> Use bigger trailer, make 20 trips of 100 bushels each. Half the trips = way less total wear. Trailer stress = 20 × (100)² but per-trip efficiency is better!</li>
+                <li><strong>🇬🇧 UK Method (Ring):</strong> Use TWO roads in a loop! Each trailer carries 50 bushels but you run 20 trips on EACH road simultaneously. Each road only gets 50² stress, and you have backup if one road closes. Redundancy + efficiency!</li>
+            </ul>
+            <p>The "bouncing" (resistance) increases with load², so bigger loads on fewer trips (higher voltage) or splitting loads across paths (ring) dramatically reduces total damage!</p>
+        </div>
+    </div>
+
+    <script>
+        const powerSlider = document.getElementById('powerSlider');
+        const wireLengthSlider = document.getElementById('wireLengthSlider');
+        const powerDisplay = document.getElementById('powerDisplay');
+        const wireLengthDisplay = document.getElementById('wireLengthDisplay');
+        
+        const wireData = {
+            6: {resistance: 0.403, weight: 157},
+            8: {resistance: 0.641, weight: 98.7},
+            10: {resistance: 1.018, weight: 62.1},
+            12: {resistance: 1.619, weight: 39.0},
+            14: {resistance: 2.575, weight: 24.5},
+            16: {resistance: 4.094, weight: 15.4}
+        };
+        
+        function selectWireGauge(amps) {
+            if (amps <= 10) return 14;
+            if (amps <= 15) return 12;
+            if (amps <= 20) return 10;
+            if (amps <= 30) return 8;
+            return 6;
+        }
+        
+        function updateCalculations() {
+            const power = parseFloat(powerSlider.value);
+            const wireLength = parseFloat(wireLengthSlider.value);
+            const copperPricePerLb = 4.50;
+            
+            powerDisplay.textContent = power + 'W';
+            wireLengthDisplay.textContent = wireLength + ' ft';
+            
+            // USA 110V Radial
+            const usaCurrent = power / 110;
+            const usaGauge = selectWireGauge(usaCurrent);
+            const usaResistance = (wireData[usaGauge].resistance / 1000) * wireLength;
+            const usaLoss = Math.pow(usaCurrent, 2) * usaResistance;
+            const usaYearlyCost = (usaLoss / 1000) * 24 * 365 * 0.12;
+            const usaCopperWeight = (wireData[usaGauge].weight / 1000) * wireLength;
+            const usaCopperCost = usaCopperWeight * copperPricePerLb;
+            
+            // Europe 230V Radial
+            const europeCurrent = power / 230;
+            const europeGauge = selectWireGauge(europeCurrent);
+            const europeResistance = (wireData[europeGauge].resistance / 1000) * wireLength;
+            const europeLoss = Math.pow(europeCurrent, 2) * europeResistance;
+            const europeYearlyCost = (europeLoss / 1000) * 24 * 365 * 0.12;
+            const europeCopperWeight = (wireData[europeGauge].weight / 1000) * wireLength;
+            const europeCopperCost = europeCopperWeight * copperPricePerL
